@@ -85,7 +85,7 @@ export function YearView() {
             ].map((s) => (
               <div key={s.label}>
                 <dt className="text-[13px] text-muted-foreground">{s.label}</dt>
-                <dd className="tabular mt-0.5 font-serif text-2xl">{s.value}</dd>
+                <dd className="tabular mt-0.5 font-display font-semibold tracking-tight text-2xl">{s.value}</dd>
               </div>
             ))}
           </dl>

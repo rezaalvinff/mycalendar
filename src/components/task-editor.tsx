@@ -364,7 +364,7 @@ function TaskEditorDialog({
                   save();
                 }
               }}
-              className="field-sizing-content min-h-9 w-full resize-none bg-transparent pr-6 font-serif text-[22px] leading-snug outline-none placeholder:text-subtle-foreground"
+              className="field-sizing-content min-h-9 w-full resize-none bg-transparent pr-6 font-display font-medium tracking-tight text-[22px] leading-snug outline-none placeholder:text-subtle-foreground"
             />
           </div>
 

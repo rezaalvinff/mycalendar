@@ -13,6 +13,7 @@ import {
   Sun,
   Calendar,
   Search,
+  Target,
 } from "lucide-react";
 import { Wordmark } from "@/components/logo";
 import { TaskEditorProvider, useTaskEditor } from "@/components/task-editor";
@@ -27,6 +28,7 @@ const NAV = [
   { href: "/week", label: "Minggu", icon: CalendarRange },
   { href: "/month", label: "Bulan", icon: Calendar },
   { href: "/year", label: "Tahun", icon: CalendarDays },
+  { href: "/goals", label: "Goals", icon: Target },
   { href: "/history", label: "Riwayat", icon: History },
   { href: "/settings", label: "Pengaturan", icon: Settings },
 ] as const;
@@ -35,6 +37,7 @@ const MOBILE_NAV = [
   { href: "/", label: "Ringkasan", icon: LayoutGrid, match: ["/"] },
   { href: "/today", label: "Hari ini", icon: Sun, match: ["/today"] },
   { href: "/week", label: "Kalender", icon: CalendarRange, match: ["/week", "/month", "/year"] },
+  { href: "/goals", label: "Goals", icon: Target, match: ["/goals"] },
   { href: "/history", label: "Riwayat", icon: History, match: ["/history"] },
   { href: "/settings", label: "Atur", icon: Settings, match: ["/settings"] },
 ] as const;
@@ -54,7 +57,7 @@ function Sidebar() {
       <button
         type="button"
         onClick={() => openNew()}
-        className="mx-1 mb-6 flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        className="mx-1 mb-6 flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90"
       >
         <Plus className="size-4" />
         Tambah aktivitas

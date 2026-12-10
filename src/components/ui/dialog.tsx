@@ -53,7 +53,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("font-serif text-xl leading-tight text-foreground", className)}
+      className={cn("font-display font-semibold tracking-tight text-xl leading-tight text-foreground", className)}
       {...props}
     />
   );

@@ -1,8 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistSerif } from "geist/font/serif";
+import { Poppins } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "Dayline", template: "%s · Dayline" },
@@ -24,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning className={`${GeistSans.variable} ${GeistSerif.variable}`}>
+    <html lang="id" suppressHydrationWarning className={poppins.variable}>
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
       </body>

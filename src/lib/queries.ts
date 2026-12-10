@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getSupabase } from "@/lib/supabase/client";
-import type { Category, DayCount, Profile, Task, TaskInput } from "@/lib/types";
+import type { Category, DayCount, Goal, GoalInput, Profile, Task, TaskInput } from "@/lib/types";
 import { rangeOf, startOfDay, todayKey, type DayKey } from "@/lib/time";
 
 const TASK_COLUMNS =
@@ -139,6 +139,7 @@ export function useDeleteCategory() {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ["categories"] });
       qc.invalidateQueries({ queryKey: ["tasks"] });
+      qc.invalidateQueries({ queryKey: ["goals"] });
     },
   });
 }
@@ -379,5 +380,118 @@ export function useDeleteTask() {
     },
     onError: (error) => toast.error("Aktivitas gagal dihapus", { description: error.message }),
     onSettled: () => invalidateTasks(qc),
+  });
+}
+
+// ------------------------------------------------------------------
+// Goals tahunan
+// ------------------------------------------------------------------
+
+const GOAL_COLUMNS =
+  "id, user_id, year, title, notes, category_id, target, progress, unit, completed_at, position, created_at, updated_at";
+
+/** Angka dari kolom numeric bisa datang sebagai string; normalkan ke number. */
+function normalizeGoal(row: Goal): Goal {
+  return {
+    ...row,
+    target: row.target === null ? null : Number(row.target),
+    progress: Number(row.progress),
+  };
+}
+
+/** Status tercapai yang sama dengan trigger database (untuk pembaruan optimistis). */
+function withCompletion(goal: Goal): Goal {
+  if (goal.target === null) return goal;
+  const reached = goal.progress >= goal.target;
+  return {
+    ...goal,
+    completed_at: reached ? (goal.completed_at ?? new Date().toISOString()) : null,
+  };
+}
+
+export function useGoals(year: number) {
+  return useQuery({
+    queryKey: ["goals", year],
+    queryFn: async (): Promise<Goal[]> => {
+      const { data, error } = await getSupabase()
+        .from("goals")
+        .select(GOAL_COLUMNS)
+        .eq("year", year)
+        .order("position")
+        .order("created_at");
+      fail(error);
+      return ((data ?? []) as Goal[]).map(normalizeGoal);
+    },
+  });
+}
+
+function patchGoalCaches(qc: QueryClient, id: string, patch: Partial<Goal> | null) {
+  qc.setQueriesData<Goal[]>({ queryKey: ["goals"] }, (old) => {
+    if (!old) return old;
+    if (patch === null) return old.filter((g) => g.id !== id);
+    return old.map((g) => (g.id === id ? withCompletion({ ...g, ...patch }) : g));
+  });
+}
+
+export function useCreateGoal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: GoalInput): Promise<Goal> => {
+      const existing = qc.getQueryData<Goal[]>(["goals", input.year]) ?? [];
+      const position = existing.reduce((max, g) => Math.max(max, g.position), -1) + 1;
+      const { data, error } = await getSupabase()
+        .from("goals")
+        .insert({ ...input, position })
+        .select(GOAL_COLUMNS)
+        .single();
+      fail(error);
+      return normalizeGoal(data as Goal);
+    },
+    onError: (error) => toast.error("Goal gagal disimpan", { description: error.message }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["goals"] }),
+  });
+}
+
+export function useUpdateGoal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      patch,
+    }: {
+      id: string;
+      patch: Partial<GoalInput> & { completed_at?: string | null };
+    }): Promise<Goal> => {
+      const { data, error } = await getSupabase()
+        .from("goals")
+        .update(patch)
+        .eq("id", id)
+        .select(GOAL_COLUMNS)
+        .single();
+      fail(error);
+      return normalizeGoal(data as Goal);
+    },
+    onMutate: async ({ id, patch }) => {
+      await qc.cancelQueries({ queryKey: ["goals"] });
+      patchGoalCaches(qc, id, patch as Partial<Goal>);
+    },
+    onError: (error) => toast.error("Perubahan goal gagal disimpan", { description: error.message }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["goals"] }),
+  });
+}
+
+export function useDeleteGoal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (goal: Goal) => {
+      const { error } = await getSupabase().from("goals").delete().eq("id", goal.id);
+      fail(error);
+    },
+    onMutate: async (goal) => {
+      await qc.cancelQueries({ queryKey: ["goals"] });
+      patchGoalCaches(qc, goal.id, null);
+    },
+    onError: (error) => toast.error("Goal gagal dihapus", { description: error.message }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["goals"] }),
   });
 }

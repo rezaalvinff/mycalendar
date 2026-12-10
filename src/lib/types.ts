@@ -52,3 +52,30 @@ export interface DayCount {
   total: number;
   done: number;
 }
+
+export interface Goal {
+  id: string;
+  user_id: string;
+  year: number;
+  title: string;
+  notes: string | null;
+  category_id: string | null;
+  /** null = goal sekali capai (ditandai manual) */
+  target: number | null;
+  progress: number;
+  unit: string | null;
+  completed_at: string | null;
+  position: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GoalInput {
+  year: number;
+  title: string;
+  notes: string | null;
+  category_id: string | null;
+  target: number | null;
+  progress: number;
+  unit: string | null;
+}

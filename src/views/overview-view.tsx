@@ -1,26 +1,33 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, SectionTitle } from "@/components/page-header";
+import { GoalEditor } from "@/components/goal-editor";
+import { GoalItem } from "@/components/goal-item";
 import { TaskItem } from "@/components/task-item";
 import { useTaskEditor } from "@/components/task-editor";
 import { CATEGORY_DOT } from "@/lib/constants";
 import {
   useCategories,
   useDayCounts,
+  useGoals,
   useOverdueTasks,
   useProfile,
   useTasksInRange,
   useUpcomingTasks,
 } from "@/lib/queries";
 import { percent } from "@/lib/task-utils";
+import { sortGoals } from "@/lib/goal-utils";
+import type { Goal } from "@/lib/types";
 import {
   WEEKDAY_SHORT,
   addDays,
   addMonths,
   currentHour,
+  yearOf,
   formatDayLong,
   formatMonthYear,
   startOfMonth,
@@ -42,7 +49,7 @@ function Stat({ label, value, sub }: { label: string; value: React.ReactNode; su
   return (
     <div>
       <p className="text-[13px] text-muted-foreground">{label}</p>
-      <p className="tabular mt-1 font-serif text-[32px] leading-none">{value}</p>
+      <p className="tabular mt-1 font-display font-semibold tracking-tight text-[32px] leading-none">{value}</p>
       {sub && <p className="mt-1.5 text-[13px] text-muted-foreground">{sub}</p>}
     </div>
   );
@@ -62,6 +69,9 @@ export function OverviewView() {
   const monthStart = startOfMonth(today);
   const month = useTasksInRange(monthStart, addMonths(monthStart, 1));
   const { data: categories = [] } = useCategories();
+  const year = yearOf(today);
+  const goals = useGoals(year);
+  const [goalEditor, setGoalEditor] = useState<{ open: boolean; goal: Goal | null }>({ open: false, goal: null });
 
   const todayList = todayTasks.data ?? [];
   const todayDone = todayList.filter((t) => t.completed_at).length;
@@ -96,6 +106,9 @@ export function OverviewView() {
   const name = profile?.display_name?.trim();
   const overdueList = overdue.data ?? [];
   const upcomingList = upcoming.data ?? [];
+  const goalList = goals.data ?? [];
+  const activeGoals = sortGoals(goalList).filter((g) => !g.completed_at);
+  const achievedGoals = goalList.length - activeGoals.length;
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8">
@@ -179,6 +192,44 @@ export function OverviewView() {
               )}
             </section>
           )}
+
+          <section>
+            <SectionTitle
+              action={
+                <Link href="/goals" className="inline-flex items-center gap-1 text-[13px] text-primary hover:underline">
+                  {goalList.length > 0 ? `${achievedGoals}/${goalList.length} tercapai` : "Goals"}
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              }
+            >
+              Goals {year}
+            </SectionTitle>
+            {goals.isPending ? (
+              <p className="px-3 py-4 text-sm text-subtle-foreground">Memuat…</p>
+            ) : goals.error ? (
+              <p className="px-3 py-4 text-sm text-muted-foreground">Goals belum bisa dimuat.</p>
+            ) : activeGoals.length === 0 ? (
+              <div className="flex items-center justify-between gap-3 px-3 py-4">
+                <p className="text-sm text-muted-foreground">
+                  {goalList.length > 0 ? "Semua goal tahun ini tercapai." : "Belum ada goal tahun ini."}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => setGoalEditor({ open: true, goal: null })}>
+                  <Plus /> Goal
+                </Button>
+              </div>
+            ) : (
+              <div className="mt-1">
+                {activeGoals.slice(0, 3).map((goal) => (
+                  <GoalItem key={goal.id} goal={goal} onOpen={(g) => setGoalEditor({ open: true, goal: g })} />
+                ))}
+                {activeGoals.length > 3 && (
+                  <Link href="/goals" className="block px-3 pt-1 text-[13px] text-muted-foreground hover:text-foreground">
+                    +{activeGoals.length - 3} goal lainnya
+                  </Link>
+                )}
+              </div>
+            )}
+          </section>
         </div>
 
         {/* Kanan: grafik */}
@@ -273,6 +324,13 @@ export function OverviewView() {
           </section>
         </div>
       </div>
+
+      <GoalEditor
+        open={goalEditor.open}
+        goal={goalEditor.goal}
+        year={year}
+        onOpenChange={(open) => setGoalEditor((e) => ({ ...e, open }))}
+      />
     </div>
   );
 }

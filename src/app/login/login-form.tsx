@@ -109,7 +109,7 @@ export function LoginForm() {
 
   return (
     <div className="animate-fade-up">
-      <h1 className="font-serif text-[28px] leading-tight">{copy.title}</h1>
+      <h1 className="font-display font-semibold tracking-tight text-[28px] leading-tight">{copy.title}</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">{copy.subtitle}</p>
 
       {notice && (

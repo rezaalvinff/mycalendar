@@ -34,7 +34,7 @@ export function ResetForm() {
 
   return (
     <div className="animate-fade-up">
-      <h1 className="font-serif text-[28px] leading-tight">Kata sandi baru</h1>
+      <h1 className="font-display font-semibold tracking-tight text-[28px] leading-tight">Kata sandi baru</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">Masukkan kata sandi baru untuk akunmu.</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <div className="space-y-1.5">
