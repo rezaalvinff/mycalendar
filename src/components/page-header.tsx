@@ -24,7 +24,7 @@ export function PageHeader({
       <div className="flex items-end justify-between gap-4 pt-6 lg:pt-10">
         <div className="min-w-0">
           {eyebrow && <p className="mb-1 text-[13px] text-muted-foreground">{eyebrow}</p>}
-          <h1 className="font-serif text-[28px] leading-tight tracking-tight text-balance lg:text-[34px]">
+          <h1 className="font-display font-semibold text-[26px] leading-tight tracking-tight text-balance sm:text-[28px] lg:text-[34px]">
             {title}
           </h1>
         </div>
@@ -127,7 +127,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center animate-fade-up">
-      <p className="font-serif text-lg">{title}</p>
+      <p className="font-display font-semibold tracking-tight text-lg">{title}</p>
       {description && <p className="mt-1 max-w-xs text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>

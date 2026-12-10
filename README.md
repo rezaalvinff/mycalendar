@@ -5,7 +5,7 @@ Personal productivity planner untuk desktop dan smartphone — satu source code,
 **Stack:** Next.js 16 + TypeScript · Tailwind CSS 4 + shadcn/ui · Supabase (Auth, PostgreSQL, Edge Functions, Cron) · Vercel · PWA + Web Push (VAPID).
 Seluruh layanan memakai paket gratis — biaya operasional Rp0.
 
-Fitur: Ringkasan, Hari ini, Minggu (Senin–Minggu), Bulan, Tahun, Riwayat (pencarian + filter), Pengaturan. Quick Add memahami bahasa sehari-hari, mis. `Rapat tim besok jam 14`, `Olahraga sabtu 06.30-07.30`, `Bayar listrik 25/11`. Zona waktu Asia/Jakarta (WIB), format 24 jam.
+Fitur: Ringkasan, Hari ini, Minggu (Senin–Minggu), Bulan, Tahun, Goals tahunan (sekali capai atau terukur dengan angka, mis. 24 buku), Riwayat (pencarian + filter), Pengaturan. Quick Add memahami bahasa sehari-hari, mis. `Rapat tim besok jam 14`, `Olahraga sabtu 06.30-07.30`, `Bayar listrik 25/11`. Zona waktu Asia/Jakarta (WIB), format 24 jam.
 
 ---
 
@@ -23,11 +23,13 @@ Fitur: Ringkasan, Hari ini, Minggu (Senin–Minggu), Bulan, Tahun, Riwayat (penc
    npx supabase db push
    ```
    Alternatif tanpa CLI: jalankan isi `supabase/migrations/*.sql` secara berurutan di **SQL Editor**.
+
+   Setiap kali ada file migrasi baru (mis. setelah update), jalankan lagi `npx supabase db push --linked`. Hanya migrasi yang belum diterapkan yang akan dijalankan.
 4. **Authentication → URL Configuration**
    - *Site URL*: `https://<domain-vercel-kamu>`
    - *Redirect URLs*: tambahkan `https://<domain-vercel-kamu>/auth/callback` dan `http://localhost:3000/auth/callback`
 
-Tabel yang dibuat: `profiles`, `categories`, `tasks`, `push_subscriptions`, `reminder_jobs` — semuanya dengan Row Level Security sehingga setiap pengguna hanya bisa mengakses datanya sendiri. Pengguna baru otomatis mendapat profil dan tiga kategori awal (bisa diubah/dihapus).
+Tabel yang dibuat: `profiles`, `categories`, `tasks`, `goals`, `push_subscriptions`, `reminder_jobs` — semuanya dengan Row Level Security sehingga setiap pengguna hanya bisa mengakses datanya sendiri. Pengguna baru otomatis mendapat profil dan tiga kategori awal (bisa diubah/dihapus).
 
 ## 2. Environment variables
 
@@ -120,7 +122,7 @@ Notifikasi dikirim walau aplikasi ditutup selama perangkat mendukung Web Push da
 
 ```
 src/app            Rute Next.js (App Router) + manifest PWA
-src/views          Tampilan: Ringkasan, Hari ini, Minggu, Bulan, Tahun, Riwayat, Pengaturan
+src/views          Tampilan: Ringkasan, Hari ini, Minggu, Bulan, Tahun, Goals, Riwayat, Pengaturan
 src/components     Shell aplikasi, editor aktivitas (Quick Add), komponen shadcn/ui
 src/lib            Supabase client, query, utilitas waktu WIB, parser Quick Add, Web Push client
 public/sw.js       Service worker (cache offline + push + klik notifikasi)
